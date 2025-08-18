@@ -12,6 +12,7 @@ public class Board3x3 implements Board
     static double[] TILE_VALS = {0, 0, 3.273, 14.545, 45.091, 122.182, 308.364, 744.727, 1745.455, 4002.909, 9029.818};
     static boolean NO_X = false;
     static boolean SPECIAL_SUCCESS = false;
+    static boolean THREE_TILE = false;
     static boolean[] SPECIAL_GOAL = new boolean[11];
     static boolean SPECIAL_DEATH = false;
     static int NO_X_GOAL = 8627;
@@ -304,9 +305,21 @@ public class Board3x3 implements Board
         }
         for (int x = 0; x < 9; x++) {
             tiles[x] = (int) ((name & (0b1111L << (4 * x))) >> (4 * x));
-            if (tiles[x] == GOAL)
-                if (!NO_X)
+            if (tiles[x] == GOAL) {
+                if (!(NO_X || THREE_TILE))
                     return true;
+            }
+        }
+        if (THREE_TILE) {
+            int zeroCt = 0;
+            boolean foundGoal = false;
+            for (int i : tiles)
+                if (i == 0)
+                    zeroCt++;
+                else if (i >= GOAL)
+                    foundGoal = true;
+            if (zeroCt >= 6 && foundGoal)
+                return true;
         }
         if (NO_X) {
             double totalSc = 0;

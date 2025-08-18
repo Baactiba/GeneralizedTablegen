@@ -13,7 +13,7 @@ public class Everything extends JComponent implements Runnable
     static JTextArea stuffs = new JTextArea();
     static {
         stuffs.setEditable(false);
-        stuffs.setPreferredSize(new Dimension(650, 100));
+        stuffs.setPreferredSize(new Dimension(650, 130));
         stuffs.setFont(new Font(Font.MONOSPACED, Font.BOLD, 22));
     }
 
@@ -21,7 +21,7 @@ public class Everything extends JComponent implements Runnable
 
         JFrame progress = new JFrame();
         progress.setLayout(new BorderLayout());
-        progress.setPreferredSize(new Dimension(650, 100));
+        progress.setPreferredSize(new Dimension(650, 130));
         progress.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         progress.setLocationRelativeTo(null);
         progress.setTitle("Table Progress");
@@ -45,6 +45,10 @@ public class Everything extends JComponent implements Runnable
                 throw new RuntimeException(e);
             }
             stuffs.setText("Final success rate: ~" + two.layer[0].sr);
+            if (two.layer[0].sr > 0.9 && two.layer[0].sr < 1)
+                stuffs.append("\nThis is approximately 1 - 1 / " + (int) (1.0 / (1.0 - two.layer[0].sr)));
+            if (two.layer[0].sr < 0.1 && two.layer[0].sr > 0)
+                stuffs.append("\nThis is approximately 1 / " + (int) (1.0 / two.layer[0].sr));
             stuffs.setCaretPosition(stuffs.getDocument().getLength());
         }).start();
     }
@@ -66,6 +70,7 @@ public class Everything extends JComponent implements Runnable
         tableType.add("Tile");
         tableType.add("Special TileSet");
         tableType.add("No-X");
+        tableType.add("Three Tile");
         topPanel.add(tableType);
 
         JTextField noxgoal = new JTextField("No-X Goal (Expected Points):");
@@ -142,6 +147,19 @@ public class Everything extends JComponent implements Runnable
                         Board3x3.GOAL = Integer.parseInt(goal.getText());
                     } catch (Exception e) {
                         JOptionPane.showMessageDialog(null, "Error reading goal tile.\n" + goal.getText());
+                        going = false;
+                    }
+                    break;
+                case "Three Tile":
+                    Board3x3.THREE_TILE = true;
+                    try {
+                        Board3x3.GOAL = Integer.parseInt(goal.getText());
+                    } catch (Exception e) {
+                        JOptionPane.showMessageDialog(null, "Error reading goal tile.\n" + goal.getText());
+                        going = false;
+                    }
+                    if (Board3x3.GOAL > 6) {
+                        JOptionPane.showMessageDialog(null, "Three Tile goal should not be greater than 6.\n" + goal.getText());
                         going = false;
                     }
                     break;
